@@ -1,233 +1,142 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en-GB">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GlowTrack Web</title>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://unpkg.com; manifest-src 'self'; worker-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' https://unpkg.com">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Permissions-Policy" content="camera=(self), microphone=(), geolocation=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()">
-  <meta name="theme-color" content="#fff6ef">
+  <meta name="theme-color" content="#fffcf3">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="GlowTrack">
+  <title>GlowTrack</title>
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="./icon.svg">
-  <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="./compliance-upgrade.css">
+  <link rel="icon" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./touch.png">
+  <link rel="stylesheet" href="./shelf.css">
 </head>
 <body>
-  <div class="page-shell">
-    <aside class="sidebar">
-      <div class="brand-block">
-        <p class="eyebrow">GlowTrack</p>
-        <h1>Your skincare shelf, routine, and journal in one place.</h1>
-        <p class="brand-copy">This version runs entirely in your browser on Windows and saves your data locally.</p>
-      </div>
-
-      <nav class="nav-tabs" aria-label="Primary">
-        <button class="nav-tab is-active" data-tab="dashboard">Dashboard</button>
-        <button class="nav-tab" data-tab="inventory">Inventory</button>
-        <button class="nav-tab" data-tab="library">Library</button>
-        <button class="nav-tab" data-tab="routines">Routines</button>
-        <button class="nav-tab" data-tab="journal">Journal</button>
-        <button class="nav-tab" data-tab="data">Data</button>
-      </nav>
-    </aside>
-
-    <main class="main-content">
-      <section class="hero-card">
-        <div>
-          <p class="eyebrow">Windows-friendly web app</p>
-          <h2 id="hero-heading">Keep track of products, routines, and skin changes without needing Xcode.</h2>
-        </div>
-        <div class="hero-actions">
-          <button class="primary-button" data-open-modal="inventory">Add product</button>
-          <button class="secondary-button" data-open-modal="routine">Add routine</button>
-          <button class="secondary-button" data-open-modal="journal">Log today</button>
-        </div>
-      </section>
-
-      <section id="tab-dashboard" class="tab-panel is-active">
-        <div class="stats-grid" id="stats-grid"></div>
-
-        <div class="content-grid">
-          <section class="panel">
-            <div class="section-heading">
-              <h3>Expiring Soon</h3>
-              <span class="muted">Next 30 days</span>
-            </div>
-            <div id="expiring-list" class="list-block"></div>
-          </section>
-
-          <section class="panel">
-            <div class="section-heading">
-              <h3>Today's Routine</h3>
-              <span class="muted" id="today-label"></span>
-            </div>
-            <p class="helper install-note">On iPhone, open this in Safari and use Share -> Add to Home Screen for faster access.</p>
-            <div id="today-routine" class="list-block"></div>
-          </section>
-        </div>
-      </section>
-
-      <section id="tab-inventory" class="tab-panel">
-        <section class="panel">
-          <div class="section-heading">
-            <div>
-              <h3>Inventory</h3>
-              <p class="muted">Everything on your shelf in one searchable list.</p>
-            </div>
-            <button class="primary-button" data-open-modal="inventory">New product</button>
-          </div>
-
-          <div class="toolbar">
-            <input id="inventory-search" class="text-input" type="search" placeholder="Search brand, product, category">
-            <select id="inventory-filter" class="text-input">
-              <option value="all">All statuses</option>
-              <option value="active">Active</option>
-              <option value="unopened">Unopened</option>
-              <option value="paused">Paused</option>
-              <option value="depleted">Depleted</option>
-            </select>
-          </div>
-
-          <div class="scan-toolbar">
-            <input id="barcode-lookup" class="text-input" type="text" inputmode="numeric" autocomplete="off" placeholder="Scan or enter barcode">
-            <button id="scan-in-button" class="secondary-button" type="button">Scan in</button>
-            <button id="scan-out-button" class="secondary-button" type="button">Scan out</button>
-            <button id="camera-scan-button" class="ghost-button" type="button">Use camera</button>
-          </div>
-          <p id="barcode-feedback" class="helper"></p>
-
-          <div id="inventory-list" class="card-grid"></div>
-        </section>
-      </section>
-
-      <section id="tab-library" class="tab-panel">
-        <div class="content-grid">
-          <section class="panel">
-            <div class="section-heading">
-              <div>
-                <h3>Categories</h3>
-                <p class="muted">The picker used when adding or editing products.</p>
-              </div>
-              <button class="primary-button" data-open-modal="category">New category</button>
-            </div>
-            <div id="category-list" class="stack"></div>
-          </section>
-
-          <section class="panel">
-            <div class="section-heading">
-              <div>
-                <h3>Ingredients</h3>
-                <p class="muted">Reusable ingredient records linked to products.</p>
-              </div>
-              <button class="primary-button" data-open-modal="ingredient">New ingredient</button>
-            </div>
-            <div id="ingredient-list" class="stack"></div>
-          </section>
-        </div>
-      </section>
-
-      <section id="tab-routines" class="tab-panel">
-        <section class="panel">
-          <div class="section-heading">
-            <div>
-              <h3>Routines</h3>
-              <p class="muted">Build simple morning and evening flows tied to the products you own.</p>
-            </div>
-            <button class="primary-button" data-open-modal="routine">New routine</button>
-          </div>
-          <div id="routine-list" class="stack"></div>
-        </section>
-      </section>
-
-      <section id="tab-journal" class="tab-panel">
-        <div class="content-grid">
-          <section class="panel">
-            <div class="section-heading">
-              <div>
-                <h3>Journal Entries</h3>
-                <p class="muted">Track mood, hydration, and what your skin looked like that day.</p>
-              </div>
-              <button class="primary-button" data-open-modal="journal">New entry</button>
-            </div>
-            <div id="journal-list" class="stack"></div>
-          </section>
-
-          <section class="panel accent-panel">
-            <div class="section-heading">
-              <h3>Patterns</h3>
-              <span class="muted">Simple browser analytics</span>
-            </div>
-            <div id="pattern-list" class="stack compact"></div>
-          </section>
-        </div>
-      </section>
-
-      <section id="tab-data" class="tab-panel">
-        <section class="panel soft-panel data-panel">
-          <div class="section-heading">
-            <div>
-              <h3>Data</h3>
-              <p class="muted">Back up, restore, or copy recent context for ChatGPT.</p>
-            </div>
-          </div>
-          <div class="stack">
-            <button id="export-data" class="secondary-button">Export JSON</button>
-            <button id="copy-history" class="secondary-button">Copy last 7 days</button>
-            <label class="file-button">
-              <span>Import JSON file</span>
-              <input id="import-data" type="file" accept="application/json">
-            </label>
-            <button id="seed-demo" class="ghost-button">Load sample data</button>
-            <button id="reset-data" class="ghost-button danger">Reset everything</button>
-          </div>
-          <p id="history-feedback" class="helper"></p>
-        </section>
-      </section>
-    </main>
-  </div>
-
-  <div id="modal-root"></div>
-  <dialog id="scanner-dialog" class="scanner-dialog">
-    <form method="dialog" class="scanner-card">
-      <div class="section-heading">
-        <h3 id="scanner-title">Barcode scanner</h3>
-        <button class="icon-button" id="scanner-close-button" type="submit" aria-label="Close">x</button>
-      </div>
-      <video id="scanner-video" class="scanner-video" autoplay playsinline muted></video>
-      <p id="scanner-status" class="helper">Point your camera at a product barcode.</p>
-      <div class="field">
-        <label for="scanner-manual-input">Manual fallback</label>
-        <input id="scanner-manual-input" class="text-input" type="text" inputmode="numeric" autocomplete="off" placeholder="Enter barcode manually">
-      </div>
-      <div class="modal-actions">
-        <button id="scanner-apply-button" class="secondary-button" type="button">Use code</button>
-        <button class="ghost-button" type="submit">Cancel</button>
-      </div>
-    </form>
+  <svg class="symbols" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="g-white">
+        <stop stop-color="#cac9c1"/><stop offset=".09" stop-color="#f4f4ec"/><stop offset=".25" stop-color="#fffefb"/><stop offset=".65" stop-color="#f5f5f0"/><stop offset=".88" stop-color="#e2e0da"/><stop offset="1" stop-color="#b3b0aa"/>
+      </linearGradient>
+      <linearGradient id="g-cap">
+        <stop stop-color="#116956"/><stop offset=".2" stop-color="#50bda0"/><stop offset=".54" stop-color="#279679"/><stop offset="1" stop-color="#145848"/>
+      </linearGradient>
+      <linearGradient id="g-pink">
+        <stop stop-color="#e788a0"/><stop offset=".07" stop-color="#ffb0bf"/><stop offset=".18" stop-color="#ffc2cf"/><stop offset=".74" stop-color="#fcaabd"/><stop offset=".94" stop-color="#f498aa"/><stop offset="1" stop-color="#cd647d"/>
+      </linearGradient>
+      <linearGradient id="g-orange">
+        <stop stop-color="#dc5006"/><stop offset=".14" stop-color="#ff862a"/><stop offset=".24" stop-color="#ff9b48"/><stop offset=".37" stop-color="#ff8313"/><stop offset=".78" stop-color="#f66700"/><stop offset="1" stop-color="#ce4806"/>
+      </linearGradient>
+      <pattern id="g-rib" width="2" height="3" patternUnits="userSpaceOnUse"><path d="M0 0V3" stroke="#51281c" opacity=".23"/><path d="M1 0V3" stroke="#fff" opacity=".23"/></pattern>
+      <pattern id="g-type" width="27" height="3" patternUnits="userSpaceOnUse"><path d="M0 1h12m1 0h3m1 0h8" stroke="#343536" stroke-width=".8"/></pattern>
+      <symbol id="g-pump" viewBox="0 0 96 210">
+        <path fill="url(#g-cap)" d="M40 8H55V29H40z"/>
+        <path fill="url(#g-cap)" d="M2 10L9 6Q32 0 59 2L60 9H14L6 14Z"/>
+        <path d="M5 9Q33 2 58 4" stroke="#a8eadc" stroke-width="1.2" fill="none"/>
+        <rect x="27" y="22" width="42" height="19" rx="3" fill="url(#g-cap)"/>
+        <rect x="27" y="24" width="42" height="15" fill="url(#g-rib)"/>
+        <path fill="url(#g-white)" d="M26 40H70V44Q91 45 91 56V202Q91 209 83 209H13Q5 209 5 202V56Q5 45 26 44Z"/>
+        <path d="M9 54Q12 47 34 47M10 61V196" fill="none" stroke="#fff" stroke-width="2" opacity=".6"/>
+        <path fill="#1a937b" d="M45 74L89 59V144L45 89Z"/>
+        <path fill="#115847" d="M61 68L89 59V75Z"/>
+        <text x="12" y="91" font-family="Arial,sans-serif" font-size="20" letter-spacing="-1.5" fill="#16374d">Cera<tspan fill="#fff" font-weight="bold">Ve</tspan></text>
+        <g fill="#0a634d" font-family="Arial,sans-serif" font-weight="bold" font-size="8">
+          <text x="13" y="115">Hydrating</text><text x="13" y="125">Cleanser</text>
+          <text x="13" y="140" font-size="5">NORMAL TO DRY SKIN</text>
+        </g>
+        <path d="M13 131H70" stroke="#199d77" stroke-width="1.6"/>
+        <path fill="url(#g-type)" d="M13 146H66V158H13zM13 162H51V170H13z" opacity=".63"/>
+        <path d="M6 181H90V188H6Z" fill="#188971"/><text x="37" y="199" fill="#1e3b4f" font-size="6" font-family="Arial">236 ml</text>
+      </symbol>
+      <symbol id="g-cream" viewBox="0 0 84 171">
+        <rect x="5" y="1" width="74" height="49" rx="6" fill="url(#g-pink)"/>
+        <rect x="5" y="1" width="74" height="49" rx="6" fill="#f94577" opacity=".73"/>
+        <rect x="5" y="2" width="74" height="47" rx="6" fill="url(#g-rib)"/>
+        <path d="M11 3H70" stroke="#ffc6c9" opacity=".8" stroke-width="1.5"/>
+        <rect x="4" y="49" width="76" height="121" rx="7" fill="url(#g-pink)"/>
+        <path d="M10 51H74" stroke="#e58093" stroke-width="1.3"/>
+        <path d="M12 55Q9 56 9 61V157" stroke="#ffe3e9" fill="none" opacity=".58" stroke-width="2"/>
+        <g fill="#241d26" font-family="Arial,sans-serif">
+          <text x="10" y="79" font-size="17.8" letter-spacing="-1.2" font-weight="900">BYOMA</text>
+          <path d="M12 85H71M12 128H71" stroke="#242122" stroke-width=".8"/>
+          <text x="12" y="102" font-weight="bold" font-size="6.2">MOISTURIZING</text>
+          <text x="12" y="110" font-weight="bold" font-size="6.2">GEL-CREAM</text>
+          <path fill="url(#g-type)" d="M12 116H52V123H12Z"/>
+          <text x="12" y="141" font-size="5.4">BARRIER +</text><text x="12" y="159" font-size="5.4">50 ml / 1.69 fl oz</text>
+        </g>
+      </symbol>
+      <symbol id="g-fluid" viewBox="0 0 93 157">
+        <path d="M51 38V8Q51 2 57 2H83Q89 2 89 8V38Z" fill="url(#g-orange)"/>
+        <path d="M55 6H85" stroke="#ffb660" stroke-width="1.3" opacity=".8"/>
+        <rect x="2" y="37" width="88" height="119" rx="6" fill="url(#g-white)"/>
+        <path d="M6 43V146" stroke="#fff" stroke-width="2" opacity=".7"/>
+        <path d="M37 43H54V58H37Z" fill="#009bdf"/>
+        <g text-anchor="middle" fill="#22232a" font-family="Arial,sans-serif">
+          <text x="45" y="66" letter-spacing="-.25" font-size="7.8">LA ROCHE-POSAY</text>
+          <text x="45" y="72" font-size="3.1">LABORATOIRE DERMATOLOGIQUE</text>
+          <text x="45" y="89" letter-spacing="-.4" font-weight="bold" font-size="10.5">ANTHELIOS</text>
+          <text x="45" y="97" font-weight="bold" font-size="6.5" fill="#b04b06">UVMUNE 400</text>
+          <text x="45" y="121" font-size="25" font-weight="bold" letter-spacing="-2" fill="#f06b05">50+</text>
+          <path d="M4 126H88V139H4Z" fill="#fa790d"/>
+          <text x="45" y="135" font-size="6" fill="#fff" font-weight="bold">INVISIBLE FLUID</text>
+          <text x="45" y="149" font-size="5.5">50 ml</text>
+        </g>
+      </symbol>
+      
+      <symbol id="g-dropper" viewBox="0 0 85 182">
+        <rect x="33" y="2" width="19" height="45" rx="10" fill="url(#g-white)"/>
+        <rect x="15" y="30" width="55" height="32" rx="4" fill="url(#g-white)"/>
+        <rect x="15" y="30" width="55" height="32" rx="4" fill="url(#g-rib)"/>
+        <path fill="#8f451c" d="M19 62H66V69Q81 71 81 86V172Q81 180 74 180H11Q4 180 4 172V86Q4 71 19 69Z"/>
+        <path stroke="#fff6" stroke-width="4" fill="none" d="M17 79Q10 81 10 92V170"/>
+        <path fill="url(#g-white)" d="M4 96H81V162H4Z"/>
+        <path d="M10 124H73M10 128H73" stroke="#383531"/>
+        <path fill="url(#g-type)" d="M12 137H52V149H12Z"/>
+      </symbol>
+<symbol id="plain-pump" viewBox="0 0 96 210">
+        <path fill="url(#g-cap)" d="M40 8H55V29H40z"/>
+        <path fill="url(#g-cap)" d="M2 10L9 6Q32 0 59 2L60 9H14L6 14Z"/>
+        <path d="M5 9Q33 2 58 4" stroke="#a8eadc" stroke-width="1.2" fill="none"/>
+        <rect x="27" y="22" width="42" height="19" rx="3" fill="url(#g-cap)"/>
+        <rect x="27" y="24" width="42" height="15" fill="url(#g-rib)"/>
+        <path fill="url(#g-white)" d="M26 40H70V44Q91 45 91 56V202Q91 209 83 209H13Q5 209 5 202V56Q5 45 26 44Z"/>
+        <path d="M9 54Q12 47 34 47M10 61V196" fill="none" stroke="#fff" stroke-width="2" opacity=".6"/>
+        <path fill="#1a937b" d="M45 74L89 59V144L45 89Z"/>
+        <path fill="#115847" d="M61 68L89 59V75Z"/>
+        <path fill="url(#g-type)" d="M12 112H53V135H12z"/><path fill="#188971" d="M6 181H90V188H6Z"/></symbol>
+<symbol id="plain-cream" viewBox="0 0 84 171">
+        <rect x="5" y="1" width="74" height="49" rx="6" fill="url(#g-pink)"/>
+        <rect x="5" y="1" width="74" height="49" rx="6" fill="#f94577" opacity=".73"/>
+        <rect x="5" y="2" width="74" height="47" rx="6" fill="url(#g-rib)"/>
+        <path d="M11 3H70" stroke="#ffc6c9" opacity=".8" stroke-width="1.5"/>
+        <rect x="4" y="49" width="76" height="121" rx="7" fill="url(#g-pink)"/>
+        <path d="M10 51H74" stroke="#e58093" stroke-width="1.3"/>
+        <path d="M12 55Q9 56 9 61V157" stroke="#ffe3e9" fill="none" opacity=".58" stroke-width="2"/>
+        <path fill="url(#g-type)" d="M12 111H62V139H12Z"/><path fill="#742d3d" d="M12 77H71V82H12Z"/></symbol>
+<symbol id="plain-fluid" viewBox="0 0 93 157">
+        <path d="M51 38V8Q51 2 57 2H83Q89 2 89 8V38Z" fill="url(#g-orange)"/>
+        <path d="M55 6H85" stroke="#ffb660" stroke-width="1.3" opacity=".8"/>
+        <rect x="2" y="37" width="88" height="119" rx="6" fill="url(#g-white)"/>
+        <path d="M6 43V146" stroke="#fff" stroke-width="2" opacity=".7"/>
+        <path d="M37 43H54V58H37Z" fill="#009bdf"/>
+        <path fill="url(#g-type)" d="M12 77H78V96H12Z"/><circle cx="45" cy="115" r="10" fill="#fa790d"/><path d="M4 131H88V139H4Z" fill="#fa790d"/></symbol>
+    </defs>
+  </svg>
+  <header class="top"><h1>GlowTrack</h1><time id="date"></time></header>
+  <main id="main"><p>Opening your shelf...</p></main>
+  <nav aria-label="Main" id="nav"></nav>
+  <dialog id="editor" aria-labelledby="title"></dialog>
+  <dialog id="scanner" aria-labelledby="scanLabel">
+    <div class="bar"><h2 id="scanLabel">Scan barcode</h2><button id="stop">Close</button></div>
+    <video playsinline muted autoplay></video>
+    <p id="camera" role="status"></p>
+    <form id="manual"><label>Barcode<input name="barcode" inputmode="numeric" required></label><button class="primary">Use code</button></form>
   </dialog>
-
-  <template id="modal-template">
-    <div class="modal-backdrop">
-      <div class="modal-card">
-        <div class="section-heading">
-          <h3 class="modal-title"></h3>
-          <button class="icon-button modal-close" aria-label="Close">x</button>
-        </div>
-        <div class="modal-body"></div>
-      </div>
-    </div>
-  </template>
-
-  <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
-  <script src="./mobile-app.js"></script>
-  <script src="./library-upgrade.js"></script>
-  <script src="./compliance-upgrade.js"></script>
-  <script src="./compliance-hotfix.js"></script>
-  <script src="./paste-import-upgrade.js"></script>
+  <div id="notice" role="status"></div>
+  <script src="./records.js"></script>
+  <script src="./camera.js"></script>
+  <script src="./glow.js"></script>
 </body>
 </html>
