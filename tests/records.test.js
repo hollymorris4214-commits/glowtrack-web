@@ -26,6 +26,17 @@ test('v8 reload preserves links, dates, shopping, skips and the original backup'
   assert.equal(state.settings.lastBackupAt,'2026-01-01');
   assert.equal(storage.getItem(R.LEGACY[0]),JSON.stringify(legacy));
 });
+test('the original Windows format predated tick boxes and quantities',()=>{
+  const storage=memory();
+  const raw=JSON.stringify({inventory:[{id:'p',name:'Wash',brand:'Test',status:'active'}],
+    routines:[{...legacy.routines[0],steps:['Wash']}],journal:[]});
+  storage.setItem(R.LEGACY[1],raw);
+  const {state}=R.store(storage);
+  assert.equal(state.routines[0].steps[0].label,'Wash');
+  assert.equal(state.inventory[0].quantity,1);
+  assert.equal(storage.getItem(R.LEGACY[1]),raw);
+  assert.throws(()=>R.decode({inventory:[],routines:[],journal:[]}));
+});
 test('malformed data is never replaced on startup',()=>{
   const storage=memory();
   storage.setItem(R.KEY,'{');

@@ -1,4 +1,4 @@
-const CACHE='glowtrack-static-shelf-2.0.0';
+const CACHE='glowtrack-static-shelf-2.0.1';
 const shell=['./','./index.html','./shelf.css','./records.js','./camera.js','./glow.js','./manifest.webmanifest','./icon.svg','./touch.png','./icon.png','./dm-sans.woff2'];
 const addresses=new Set(shell.map(path=>new URL(path,self.registration.scope).href));
 self.addEventListener('install',event=>{

@@ -92,9 +92,17 @@ const Records = (() => {
     }
     return s;
   }
-  function decode(input){
+  function decode(input,fromFirstVersion=false){
     check(obj(input));
     if(input.version===3) return validate(input);
+    // The first Windows build stored plain step strings and had no progress field.
+    const original=Object.keys(input).length===3&&
+      ['inventory','routines','journal'].every(k=>Array.isArray(input[k]))&&
+      input.inventory.every(p=>obj(p)&&!('quantity' in p)&&!('barcode' in p))&&
+      input.routines.every(r=>obj(r)&&Array.isArray(r.steps)&&r.steps.every(str));
+    if(original&&(fromFirstVersion||input.inventory.length||input.routines.length||input.journal.length)){
+      input={...input,progress:{}};
+    }
     check(input.version===undefined && ['inventory','routines','journal'].every(k=>Array.isArray(input[k])) && obj(input.progress),
       'This is not a complete GlowTrack backup. To add routines use Plan, then Import plan.');
     const s={...empty(),...structuredClone(input),version:3};
@@ -135,7 +143,7 @@ const Records = (() => {
     let raw=storage.getItem(KEY);
     const legacy=raw===null ? LEGACY.map(k=>storage.getItem(k)).find(v=>v!==null) : null;
     const initial=raw??legacy;
-    const state=initial==null?empty():decode(JSON.parse(initial));
+    const state=initial==null?empty():decode(JSON.parse(initial),raw===null&&storage.getItem(LEGACY[0])===null);
     function save(s,checkpoint=false){
       const next=JSON.stringify(validate(s));
       check(raw===storage.getItem(KEY),'GlowTrack changed in another tab. Reopen it before editing.');
